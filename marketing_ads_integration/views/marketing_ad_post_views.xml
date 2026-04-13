@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketing_ad_post_view_tree" model="ir.ui.view">
+        <field name="name">marketing.ad.post.view.tree</field>
+        <field name="model">marketing.ad.post</field>
+        <field name="arch" type="xml">
+            <list string="Quảng cáo / Bài viết" create="0">
+                <field name="image_display" widget="html" string="Ảnh"/>
+                <field name="name"/>
+                <field name="platform" widget="badge" decoration-info="platform == 'facebook'" decoration-primary="platform == 'google'" optional="show"/>
+                <field name="ad_account_id" optional="show"/>
+                <field name="campaign_id"/>
+                <field name="status" widget="badge" optional="show"/>
+                <field name="fb_ad_id" optional="hide"/>
+                <field name="gg_ad_id" optional="hide"/>
+                <field name="page_name" optional="show"/>
+                <field name="daily_clicks" optional="show"/>
+                <field name="daily_impressions" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="ads_daily_cost" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1" optional="show"/>
+                <field name="ads_total_cost" widget="monetary" options="{'currency_field': 'currency_id'}" optional="hide"/>
+                <field name="link_url" widget="url" string="Xem Link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="marketing_ad_post_view_form" model="ir.ui.view">
+        <field name="name">marketing.ad.post.view.form</field>
+        <field name="model">marketing.ad.post</field>
+        <field name="arch" type="xml">
+            <form string="Thông tin Quảng cáo" create="0">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(utm.utm_campaign_action)d" type="action" class="oe_stat_button" icon="fa-bullhorn" 
+                                context="{'active_id': campaign_id}" string="Chiến dịch"/>
+                    </div>
+                    <group>
+                        <group name="info">
+                            <field name="image_display" widget="html" string="Hình ảnh"/>
+                            <field name="name" string="Tên Gợi nhớ"/>
+                            <field name="status" string="Trạng thái"/>
+                            <field name="campaign_id" string="Chiến dịch đích" readonly="1"/>
+                        </group>
+                        <group name="metrics">
+                            <field name="page_name" string="Kênh/Tài khoản"/>
+                            <field name="page_id" string="Mã Tài khoản"/>
+                            <field name="platform"/>
+                            <field name="ad_account_id"/>
+                            <field name="clicks" string="Tổng lượt Nhấn"/>
+                            <field name="impressions" string="Tổng Hiển thị"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="ads_total_cost" widget="monetary" options="{'currency_field': 'currency_id'}" string="Tổng Chi phí"/>
+                            <field name="fb_ad_id" string="Facebook Ad ID" readonly="1" invisible="not fb_ad_id"/>
+                            <field name="gg_ad_id" string="Google Ad ID" readonly="1" invisible="not gg_ad_id"/>
+                            <field name="link_url" widget="url" string="Đường dẫn Đích"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="NỘI DUNG MẪU QUẢNG CÁO" name="ad_content">
+                            <field name="body" nolabel="1" placeholder="Nội dung bài viết..."/>
+                        </page>
+                        <page string="Chi phí hàng ngày" name="daily_spends_list">
+                            <field name="spend_ids" readonly="1">
+                                <list default_order="date desc">
+                                    <field name="date"/>
+                                    <field name="clicks" sum="Tổng nhấn"/>
+                                    <field name="impressions" sum="Tổng hiển thị" optional="show"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="amount" sum="Tổng chi" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketing_ad_post_view_search" model="ir.ui.view">
+        <field name="name">marketing.ad.post.view.search</field>
+        <field name="model">marketing.ad.post</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="page_name" string="Kênh/Tài khoản"/>
+                <field name="campaign_id"/>
+                <field name="ad_account_id"/>
+                
+                <separator/>
+                <filter string="Google Ads" name="filter_platform_google" domain="[('platform', '=', 'google')]"/>
+                <filter string="Facebook Ads" name="filter_platform_facebook" domain="[('platform', '=', 'facebook')]"/>
+                
+                <separator/>
+                <filter string="Đang hoạt động" name="filter_status_active" domain="[('status', 'in', ['ACTIVE', 'active', 'ENABLED'])]"/>
+                <filter string="Tạm dừng" name="filter_status_paused" domain="[('status', 'in', ['PAUSED', 'paused', 'DISABLED'])]"/>
+                
+                <separator/>
+                <filter string="Có chi phí hàng ngày" name="filter_has_daily_cost" domain="[('ads_daily_cost', '>', 0)]"/>
+                
+                <group>
+                    <filter string="Nền tảng" name="group_by_platform" context="{'group_by': 'platform'}"/>
+                    <filter string="Tài khoản Ads" name="group_by_account" context="{'group_by': 'ad_account_id'}"/>
+                    <filter string="Chiến dịch" name="group_by_campaign" context="{'group_by': 'campaign_id'}"/>
+                    <filter string="Trạng thái" name="group_by_status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="marketing_ad_post_action" model="ir.actions.act_window">
+        <field name="name">Bài viết quảng cáo</field>
+        <field name="res_model">marketing.ad.post</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Bắt đầu đồng bộ để lấy bài viết
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_marketing_ad_post" 
+              name="Tất cả bài viết" 
+              parent="menu_marketing_ads_campaigns_root" 
+              action="marketing_ad_post_action" 
+              sequence="30"/>
+</odoo>

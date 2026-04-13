@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_marketing_sync_wizard_form" model="ir.ui.view">
+        <field name="name">marketing.sync.wizard.form</field>
+        <field name="model">marketing.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Manual Sync Data">
+                <field name="is_running" invisible="1"/>
+                <field name="is_finished" invisible="1"/>
+                <field name="current_step" invisible="1"/>
+                <field name="total_steps" invisible="1"/>
+                <field name="sync_plan" invisible="1"/>
+
+                <div invisible="not is_running and not is_finished" id="sync_wizard_wrapper" class="p-2" style="background: #fff; border-radius: 5px;">
+                    
+                    <div class="text-center mb-3">
+                        <div id="sync_status_text" class="fw-bold fs-5 text-primary">Đang phân tích số lượng tài khoản...</div>
+                    </div>
+                    
+                    <div class="progress mb-3 shadow-sm" style="height: 25px;">
+                        <div id="sync_progress_bar" class="progress-bar progress-bar-striped progress-bar-animated bg-success fw-bold text-dark" role="progressbar" style="width: 0%; transition: width 0.3s ease; font-size: 14px;">0/0 Tài khoản</div>
+                    </div>
+                    
+                    <div class="row mt-3 mb-3 m-0" id="worker_slots_container"></div>
+
+                    <div class="mt-2 mb-1 d-flex align-items-center gap-2">
+                        <field name="show_detailed_logs" widget="boolean_toggle"/>
+                        <label for="show_detailed_logs" class="fw-bold mb-0" string="Hiển thị Log chi tiết"/>
+                    </div>
+                    <div invisible="not show_detailed_logs" id="sync_log_panel"
+                         style="height: 350px; max-height: 350px; overflow-y: auto; background: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px solid #dee2e6; transition: all 0.3s ease;">
+                        <div class="ad_sync_logs_container" style="font-family: monospace; font-size: 13px;">
+                            <div class='text-primary fw-bold'>🚀 Bắt đầu tiến trình đồng bộ đa luồng...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <group invisible="is_running or is_finished">
+                    <field name="account_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Chọn một hoặc nhiều tài khoản..."/>
+                    <group>
+                        <field name="sync_type" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="date_from" invisible="sync_type != 'custom'"/>
+                        <field name="date_to" invisible="sync_type != 'custom'"/>
+                        <field name="has_google_mcc" invisible="1"/>
+                        <field name="gg_sync_status" invisible="not has_google_mcc"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_sync" string="Bắt đầu đồng bộ" type="object" class="btn-primary" invisible="is_running or is_finished" data-hotkey="q"/>
+                    <!-- <button string="Đóng" class="btn-secondary" special="cancel" data-hotkey="x" invisible="is_running"/> -->
+                    <div class="text-center w-100 py-3" invisible="not is_running">
+                         <span class="fa fa-spinner fa-spin me-2"/> Đang xử lý...
+                    </div>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_marketing_sync_wizard" model="ir.actions.act_window">
+        <field name="name">Sync Ad Campaign Data</field>
+        <field name="res_model">marketing.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_account_ids': [(6, 0, [active_id])]}</field>
+    </record>
+</odoo>

@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="utm_campaign_view_form_inherit" model="ir.ui.view">
+        <field name="name">utm.campaign.view.form.inherit</field>
+        <field name="model">utm.campaign</field>
+        <field name="inherit_id" ref="utm.utm_campaign_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_ad_account" type="object" class="oe_stat_button" icon="fa-university" invisible="not ad_account_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Ad Account</span>
+                    </div>
+                </button>
+                <button name="action_view_ads" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="ad_posts_count == 0">
+                    <field name="ad_posts_count" widget="statinfo" string="Bài viết"/>
+                </button>
+                <!-- Nút Lead đồng bộ -->
+                <button type="object" name="action_view_leads" class="oe_stat_button" icon="fa-users" invisible="total_leads == 0">
+                    <field name="total_leads" widget="statinfo" string="Lead Ads"/>
+                </button>
+                <!-- Nút Chi phí đồng bộ -->
+                <button type="object" name="action_view_ads_spends" class="oe_stat_button" icon="fa-money" invisible="total_spend == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value text-truncate d-block">
+                            <field name="total_spend" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </span>
+                        <span class="o_stat_text">Chi phí Ads</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- 2. Đồng bộ Header: Đưa ads_status vào header gốc và ẩn stage_id -->
+            <xpath expr="//header" position="inside">
+                <field name="ads_status" widget="statusbar" statusbar_visible="active,paused,completed"/>
+            </xpath>
+            <xpath expr="//field[@name='stage_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//group[1]" position="after">
+                <group name="ads_integration" string="THÔNG TIN QUẢNG CÁO">
+                    <group>
+                        <field name="ad_account_id"/>
+                        <field name="ads_campaign_id"/>
+                        <field name="ads_platform"/>
+                    </group>
+                    <group>
+                        <field name="ads_status" widget="radio" options="{'horizontal': true}"/>
+                        <field name="oldest_spend_date" readonly="1" invisible="not oldest_spend_date"/>
+                        <field name="last_sync_time" readonly="1" invisible="not last_sync_time"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="ads_total_cost" widget="monetary" options="{'currency_field': 'currency_id'}" class="fw-bold" digits="[16,0]"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Bài viết quảng cáo" name="ad_posts">
+                    <field name="ad_post_ids" readonly="1">
+                        <list>
+                            <field name="image_display" widget="html" string="Ảnh"/>
+                            <field name="name"/>
+                            <field name="status"/>
+                            <field name="link_url" widget="url" string="Link"/>
+                            <field name="fb_ad_id" optional="hide"/>
+                            <field name="body" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Chi phí hàng ngày (Daily Spends)" invisible="not ad_account_id">
+                    <field name="spend_ids" readonly="1">
+                        <list>
+                            <field name="date"/>
+                            <field name="platform"/>
+                            <field name="currency_id" column_invisible="True"/>
+                            <field name="amount" sum="Tổng chi" widget="monetary" options="{'currency_field': 'currency_id'}" digits="[16,0]"/>
+                            <field name="daily_leads" sum="Tổng Leads"/>
+                            <field name="cost_per_lead" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <!-- 3. Thêm Chatter bên phải để thông báo thay đổi -->
+            <xpath expr="//sheet" position="after">
+                <div class="oe_chatter">
+                    <chatter/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="utm_campaign_view_tree_inherit" model="ir.ui.view">
+        <field name="name">utm.campaign.view.tree.inherit</field>
+        <field name="model">utm.campaign</field>
+        <field name="inherit_id" ref="utm.utm_campaign_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="ads_daily_cost" widget="monetary" options="{'currency_field': 'currency_id'}" decoration-bf="1" optional="show"/>
+                <field name="ads_total_cost" widget="monetary" options="{'currency_field': 'currency_id'}" optional="hide"/>
+                <field name="last_sync_time" widget="datetime" optional="hide"/>
+                <field name="link_url" widget="url" string="Xem Link"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="utm_campaign_view_search_inherit" model="ir.ui.view">
+        <field name="name">utm.campaign.view.search.inherit</field>
+        <field name="model">utm.campaign</field>
+        <field name="inherit_id" ref="utm.view_utm_campaign_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <filter string="Tài khoản quảng cáo" name="group_by_ad_account" context="{'group_by': 'ad_account_id'}"/>
+                <filter string="Giai đoạn Ads" name="group_by_ads_stage" context="{'group_by': 'ads_stage_id'}"/>
+                <filter string="Nền tảng" name="group_by_ads_platform" context="{'group_by': 'ads_platform'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Custom Kanban View (Standard Odoo 19 Style - Cleaner) -->
+    <record id="utm_campaign_view_kanban_ads" model="ir.ui.view">
+        <field name="name">utm.campaign.view.kanban.ads</field>
+        <field name="model">utm.campaign</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="ads_stage_id" class="o_kanban_small_column o_opportunity_kanban" on_create="quick_create" quick_create_view="utm_campaign_view_form_inherit" sample="1">
+                <field name="name"/>
+                <field name="total_spend"/>
+                <field name="total_leads"/>
+                <field name="total_clicks"/>
+                <field name="total_impressions"/>
+                <field name="ads_platform"/>
+                <field name="ads_status"/>
+                <field name="ad_account_id"/>
+                <field name="user_id"/>
+                <field name="ads_stage_id"/>
+                <field name="currency_id"/>
+                <field name="activity_ids"/>
+                <field name="activity_state"/>
+                <field name="priority"/>
+                <field name="last_sync_time"/>
+                <field name="oldest_spend_date"/>
+                <progressbar field="ads_status" colors='{"active": "success", "paused": "warning", "completed": "info"}' sum_field="total_spend"/>
+                <templates>
+                    <t t-name="kanban-column-header">
+                        <div class="o_kanban_header_title">
+                            <span class="o_column_title"><t t-esc="group_name"/> (<t t-esc="group_count"/>)</span>
+                        </div>
+                    </t>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click pb-0">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title mt-1"><field name="name"/></strong>
+                                </div>
+                                <div class="o_kanban_record_subtitle d-flex flex-column">
+                                    <div t-if="record.total_spend.raw_value" class="fw-bold">
+                                        <field name="total_spend" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    </div>
+                                    
+                                    <!-- Chỉ hiển thị Tag và Tên tài khoản khi ở chế độ "Tất cả chiến dịch" -->
+                                    <div class="o_ad_info" invisible="not context.get('show_ad_account_info')">
+                                        <div class="mt-1" t-if="record.ads_platform and record.ads_platform.raw_value">
+                                            <span t-attf-class="badge rounded-pill text-bg-{{ record.ads_platform.raw_value == 'facebook' ? 'info' : (record.ads_platform.raw_value == 'google' ? 'warning' : 'success') }}">
+                                                <field name="ads_platform"/>
+                                            </span>
+                                        </div>
+                                        <div class="text-muted small mt-1" style="font-weight: 300;" t-if="record.ad_account_id">
+                                            <field name="ad_account_id"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body mb-2">
+                                <div class="d-flex gap-3 text-muted small mt-2 py-1 px-2 rounded bg-light-subtle" t-if="record.total_leads.raw_value or record.total_clicks.raw_value or record.total_impressions.raw_value">
+                                    <div title="Leads" t-if="record.total_leads.raw_value"><i class="fa fa-users text-info me-1"/> <field name="total_leads"/></div>
+                                    <div title="Clicks" t-if="record.total_clicks.raw_value"><i class="fa fa-mouse-pointer text-success me-1"/> <field name="total_clicks"/></div>
+                                    <div title="Views" t-if="record.total_impressions.raw_value"><i class="fa fa-eye text-muted me-1"/> <t t-esc="record.total_impressions.value"/></div>
+                                </div>
+                            </div>
+                             <div class="o_kanban_record_bottom border-0 pt-2 h-100 d-flex justify-content-between w-100 align-items-center">
+                                 <div class="oe_kanban_bottom_left d-flex align-items-center gap-1">
+                                    <field name="activity_ids" widget="kanban_activity"/>
+                                    <span t-if="record.last_sync_time.raw_value" class="small text-muted ms-2" t-att-title="'Lần đồng bộ cuối: ' + record.last_sync_time.value">
+                                        <i class="fa fa-refresh me-1"/> <t t-esc="record.last_sync_time.value.split(' ')[0]"/>
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right ms-auto d-flex align-items-center gap-1">
+                                    <field name="priority" widget="priority"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                </div>
+                             </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_marketing_campaign_stage" model="ir.actions.act_window">
+        <field name="name">Giai đoạn Ads</field>
+        <field name="res_model">marketing.campaign.stage</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Quản lý các cột giai đoạn của Kanban
+            </p>
+        </field>
+    </record>
+
+
+    <record id="action_utm_campaign_ads_all" model="ir.actions.act_window">
+        <field name="name">Tất cả chiến dịch</field>
+        <field name="res_model">utm.campaign</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="utm_campaign_view_kanban_ads"/>
+        <field name="context">{'search_default_group_by_ads_stage': 1, 'show_ad_account_info': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo chiến dịch mới
+            </p>
+        </field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_marketing_ads_campaigns_root" name="Chiến dịch Quảng cáo" parent="marketing_ads_integration.menu_marketing_ads_root" sequence="5"/>
+    <menuitem id="menu_marketing_ads_campaigns_platform" name="Chiến dịch Platform" parent="menu_marketing_ads_campaigns_root" action="action_utm_campaign_ads_platform" sequence="10"/>
+    <menuitem id="menu_marketing_ads_campaigns_all" name="Tất cả chiến dịch" parent="menu_marketing_ads_campaigns_root" action="action_utm_campaign_ads_all" sequence="20"/>
+    
+    <menuitem id="menu_marketing_ads_config_stage" 
+              name="Giai đoạn Ads" 
+              parent="marketing_ads_integration.menu_marketing_ads_config_root" 
+              action="action_marketing_campaign_stage" 
+              sequence="20"/>
+
+    <record id="utm_campaign_view_pivot_ads" model="ir.ui.view">
+        <field name="name">utm.campaign.view.pivot.ads</field>
+        <field name="model">utm.campaign</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích Chiến dịch" display_quantity="1" sample="1">
+                <field name="ads_platform" type="row"/>
+                <field name="ads_status" type="col"/>
+                <field name="total_spend" type="measure"/>
+                <field name="total_leads" type="measure"/>
+                <field name="total_clicks" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="utm_campaign_view_graph_ads" model="ir.ui.view">
+        <field name="name">utm.campaign.view.graph.ads</field>
+        <field name="model">utm.campaign</field>
+        <field name="arch" type="xml">
+            <graph string="Xu hướng Chiến dịch" sample="1">
+                <field name="ads_platform"/>
+                <field name="total_spend" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_utm_campaign_ads_report" model="ir.actions.act_window">
+        <field name="name">Phân tích Chiến dịch</field>
+        <field name="res_model">utm.campaign</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <!-- Use views definition to force our custom views -->
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('utm_campaign_view_graph_ads')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('utm_campaign_view_pivot_ads')}),
+            (0, 0, {'view_mode': 'list'})]"/>
+        <field name="context">{'search_default_group_by_ads_platform': 1}</field>
+    </record>
+
+    <menuitem id="menu_marketing_ads_campaign_report" name="Phân tích Chiến dịch" parent="marketing_ads_integration.menu_marketing_ads_report_root" action="action_utm_campaign_ads_report" sequence="20"/>
+</odoo>

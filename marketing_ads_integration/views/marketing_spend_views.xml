@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketing_spend_view_tree" model="ir.ui.view">
+        <field name="name">marketing.spend.view.tree</field>
+        <field name="model">marketing.spend</field>
+        <field name="arch" type="xml">
+            <list string="Quản lý chi phí Ads">
+                <field name="date"/>
+                <field name="campaign_id"/>
+                <field name="platform" widget="badge" decoration-info="platform == 'facebook'" decoration-warning="platform == 'google'" decoration-success="platform == 'tiktok'"/>
+                <field name="owner_id"/>
+                <field name="user_id" string="Marketer"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Tổng chi (đ)" widget="monetary" options="{'currency_field': 'currency_id'}" string="Số tiền đã chi" digits="[16,0]" decoration-danger="amount > 0"/>
+                <field name="daily_leads" sum="Tổng Lead" decoration-success="daily_leads > 0"/>
+                <field name="cost_per_lead" avg="Trung bình CPL (đ)" widget="monetary" options="{'currency_field': 'currency_id'}" string="CPL" digits="[16,0]"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="marketing_spend_view_form" model="ir.ui.view">
+        <field name="name">marketing.spend.view.form</field>
+        <field name="model">marketing.spend</field>
+        <field name="arch" type="xml">
+            <form string="Marketing Spend">
+                <header>
+                    <button name="action_sync_ads_data" string="Sync API" type="object" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="campaign_id"/>
+                            <field name="platform"/>
+                            <field name="owner_id"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <label for="amount"/>
+                            <div class="d-flex">
+                                <field name="currency_id" invisible="1"/>
+                                <field name="amount" widget="monetary" options="{'currency_field': 'currency_id'}" class="oe_inline w-auto"/>
+                            </div>
+                            <field name="daily_leads"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bài viết đang chạy" name="active_posts">
+                            <field name="active_post_ids" readonly="1">
+                                <list>
+                                    <field name="image_display" widget="html" string="Ảnh"/>
+                                    <field name="name"/>
+                                    <field name="fb_ad_id" string="Ad ID"/>
+                                    <field name="status" widget="badge" decoration-success="status in ('ACTIVE', 'active')" decoration-danger="status not in ('ACTIVE', 'active')"/>
+                                    <field name="clicks"/>
+                                    <field name="impressions"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketing_spend_view_search" model="ir.ui.view">
+        <field name="name">marketing.spend.view.search</field>
+        <field name="model">marketing.spend</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Chi phí">
+                <field name="campaign_id"/>
+                <field name="ad_account_id"/>
+                <field name="platform"/>
+                <field name="owner_id"/>
+                <field name="user_id"/>
+                
+                <filter string="Facebook" name="filter_fb" domain="[('platform', '=', 'facebook')]"/>
+                <filter string="Google" name="filter_gg" domain="[('platform', '=', 'google')]"/>
+                <separator/>
+                <filter string="Tài khoản Công ty" name="filter_owner_company" domain="[('owner_id.name', 'ilike', 'Công ty')]"/>
+                <filter string="Tài khoản Khách hàng" name="filter_owner_client" domain="[('owner_id.name', 'ilike', 'Khách hàng')]"/>
+                <filter string="Chưa cấu hình" name="filter_owner_unassigned" domain="[('owner_id', '=', False)]"/>
+                <separator/>
+                <filter string="Hôm nay" name="filter_today" domain="[('date', '=', context_today())]"/>
+                <filter string="Hôm qua" name="filter_yesterday" domain="[('date', '=', context_today() + relativedelta(days=-1))]"/>
+                <separator/>
+                <filter string="Khoảng thời gian tùy chỉnh" name="filter_date" date="date"/>
+                
+                <separator/>
+                <filter name="group_by_campaign" string="Nhóm Chiến dịch" context="{'group_by': 'campaign_id'}"/>
+                <filter name="group_by_platform" string="Nhóm Nền tảng" context="{'group_by': 'platform'}"/>
+                <filter name="group_by_owner" string="Nhóm Chủ sở hữu" context="{'group_by': 'owner_id'}"/>
+                <filter name="group_by_account" string="Nhóm Tài khoản Ads" context="{'group_by': 'ad_account_id'}"/>
+                <filter name="group_by_user" string="Nhóm Marketer" context="{'group_by': 'user_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="marketing_spend_action" model="ir.actions.act_window">
+        <field name="name">Ads Spend</field>
+        <field name="res_model">marketing.spend</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="marketing_spend_view_search"/>
+    </record>
+
+    <!-- Pivot view for Reporting -->
+    <record id="marketing_spend_view_pivot" model="ir.ui.view">
+        <field name="name">marketing.spend.view.pivot</field>
+        <field name="model">marketing.spend</field>
+        <field name="arch" type="xml">
+            <pivot string="Marketing Performance" display_quantity="1" sample="1">
+                <field name="date" interval="day" type="row"/>
+                <field name="platform" type="col"/>
+                <field name="owner_id" type="col"/>
+                <field name="amount" type="measure"/>
+                <field name="daily_leads" type="measure"/>
+                <field name="clicks" type="measure"/>
+                <field name="cost_per_lead" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="marketing_spend_view_graph" model="ir.ui.view">
+        <field name="name">marketing.spend.view.graph</field>
+        <field name="model">marketing.spend</field>
+        <field name="arch" type="xml">
+            <graph string="Marketing Trends" sample="1">
+                <field name="date" interval="day"/>
+                <field name="platform"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="marketing_spend_report_action" model="ir.actions.act_window">
+        <field name="name">Hiệu quả Quảng Cáo</field>
+        <field name="res_model">marketing.spend</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="marketing_spend_view_search"/>
+        <field name="context">{'search_default_group_by_platform': 1}</field>
+    </record>
+
+    <menuitem id="menu_marketing_ads_root" name="Ads Integration" sequence="20" web_icon="marketing_ads_integration,static/description/icon.png" groups="group_marketing_ads_user_own"/>
+    <menuitem id="menu_marketing_spend" name="Daily Spend" parent="menu_marketing_ads_root" action="marketing_spend_action" sequence="10"/>
+
+    <!-- Reporting Menus -->
+    <menuitem id="menu_marketing_ads_report_root" name="Báo cáo" parent="menu_marketing_ads_root" sequence="80" groups="group_marketing_ads_manager"/>
+    <menuitem id="menu_marketing_spend_report" name="Hiệu quả Quảng Cáo" parent="menu_marketing_ads_report_root" action="marketing_spend_report_action" sequence="10"/>
+</odoo>

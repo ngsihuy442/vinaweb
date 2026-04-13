@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_sync_ads_data" model="ir.cron">
+        <field name="name">Marketing: Sync Ads Spend Data</field>
+        <field name="model_id" ref="model_marketing_spend"/>
+        <field name="state">code</field>
+        <field name="code">model.action_sync_ads_data()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">7</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="False"/>
+        <!-- 7 giờ sáng VN = 00:00 UTC. 2 giờ chiều VN = 07:00 UTC. Chu kỳ 7 tiếng sẽ khớp cả 2. -->
+        <field name="nextcall" eval="(datetime.now().replace(hour=0, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

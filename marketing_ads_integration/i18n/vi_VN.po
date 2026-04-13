@@ -1,0 +1,181 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* marketing_ads_integration
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-03-23 00:00+0000\n"
+"PO-Revision-Date: 2026-03-23 00:00+0000\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: vi_VN\n"
+
+#. module: marketing_ads_integration
+#: model:ir.actions.act_window,name:marketing_ads_integration.marketing_spend_action
+msgid "Ads Spend"
+msgstr "Quản lý chi phí Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.actions.server,name:marketing_ads_integration.ir_cron_sync_ads_data_ir_actions_server
+msgid "Marketing: Sync Ads Spend Data"
+msgstr "Marketing: Đồng bộ dữ liệu Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.model,name:marketing_ads_integration.model_marketing_spend
+msgid "Marketing Spend Record"
+msgstr "Bản ghi chi phí Marketing"
+
+#. module: marketing_ads_integration
+#: model:ir.model,name:marketing_ads_integration.model_utm_campaign
+msgid "UTM Campaign"
+msgstr "Chiến dịch UTM"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_campaign__ads_campaign_id
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__ads_campaign_id
+msgid "Ads Campaign ID"
+msgstr "ID chiến dịch Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_campaign__ads_platform
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__platform
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__ads_platform
+msgid "Platform"
+msgstr "Nền tảng"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_campaign__marketer_id
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__marketer_id
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__marketer_id
+msgid "Marketer"
+msgstr "Nhân viên Marketing"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_campaign__total_leads
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__total_leads
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_tree
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.utm_campaign_view_tree_inherit
+msgid "Total Leads"
+msgstr "Tổng Lead"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_campaign__total_spend
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__total_spend
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_tree
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.utm_campaign_view_tree_inherit
+msgid "Total Spend"
+msgstr "Tổng chi phí"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__amount
+msgid "Spend Amount"
+msgstr "Số tiền đã chi"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__campaign_id
+msgid "Campaign"
+msgstr "Chiến dịch"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__cost_per_lead
+msgid "CPL"
+msgstr "CPL (Chi phí/Lead)"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__currency_id
+msgid "Currency"
+msgstr "Tiền tệ"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__daily_leads
+msgid "Leads Created"
+msgstr "Số Lead tạo mới"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__date
+msgid "Date"
+msgstr "Ngày"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__display_name
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__id
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_utm_campaign__id
+msgid "ID"
+msgstr "ID"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__write_date
+msgid "Last Updated on"
+msgstr "Cập nhật lần cuối vào"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields,field_description:marketing_ads_integration.field_marketing_spend__write_uid
+msgid "Last Updated by"
+msgstr "Cập nhật lần cuối bởi"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields.selection,name:marketing_ads_integration.selection__utm_campaign__ads_platform__facebook
+msgid "Facebook Ads"
+msgstr "Facebook Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields.selection,name:marketing_ads_integration.selection__utm_campaign__ads_platform__google
+msgid "Google Ads"
+msgstr "Google Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.model.fields.selection,name:marketing_ads_integration.selection__utm_campaign__ads_platform__tiktok
+msgid "TikTok Ads"
+msgstr "TikTok Ads"
+
+#. module: marketing_ads_integration
+#: model:ir.ui.menu,name:marketing_ads_integration.menu_marketing_ads_root
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.utm_campaign_view_form_inherit
+msgid "Ads Integration"
+msgstr "Tích hợp Quảng cáo"
+
+#. module: marketing_ads_integration
+#: model:ir.ui.menu,name:marketing_ads_integration.menu_marketing_spend
+msgid "Daily Spend"
+msgstr "Chi phí hàng ngày"
+
+#. module: marketing_ads_integration
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_form
+msgid "Sync API"
+msgstr "Đồng bộ API"
+
+#. module: marketing_ads_integration
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_form
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_tree
+msgid "Marketing Spend"
+msgstr "Chi phí"
+
+#. module: marketing_ads_integration
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_pivot
+msgid "Marketing Performance"
+msgstr "Hiệu suất Marketing"
+
+#. module: marketing_ads_integration
+#: model_terms:ir.ui.view,arch_db:marketing_ads_integration.marketing_spend_view_tree
+msgid "Average CPL"
+msgstr "CPL Trung bình"

@@ -1,0 +1,43 @@
+.o_kanban_record.o_marketing_ad_account_kanban {
+    transition: all 0.25s cubic-bezier(0.02, 0.01, 0.47, 1);
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    padding: 1rem !important;
+    background: #ffffff;
+    
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(113, 75, 103, 0.12) !important;
+        border-color: #714B67 !important;
+    }
+
+    .o_kanban_record_top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+    }
+
+    .o_dropdown_kanban {
+        margin-top: -10px;
+        margin-right: -10px;
+    }
+
+    .o_kanban_record_title {
+        font-weight: 600 !important;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .text-primary {
+        color: #714B67 !important;
+    }
+}
+
+.o_opportunity_kanban {
+    border-radius: 4px !important;
+}
+
+/* Platform specific grouping colors */
+.o_kanban_group[data-id*='facebook'] { border-top: 3px solid #1877F2 !important; }
+.o_kanban_group[data-id*='google'] { border-top: 3px solid #DB4437 !important; }
+.o_kanban_group[data-id*='tiktok'] { border-top: 3px solid #000000 !important; }

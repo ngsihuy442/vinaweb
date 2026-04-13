@@ -1,0 +1,4 @@
+google-ads>=23.1.0
+facebook-business>=18.0.0
+requests>=2.31.0
+python-dotenv

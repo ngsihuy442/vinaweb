@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketing_ad_account_view_tree" model="ir.ui.view">
+        <field name="name">marketing_ad_account.view.list</field>
+        <field name="model">marketing.ad.account</field>
+        <field name="arch" type="xml">
+            <list string="Ad Accounts">
+                <field name="account_external_id" string="Account ID"/>
+                <field name="name"/>
+                <field name="platform" widget="badge" decoration-info="platform == 'facebook'" decoration-warning="platform == 'google'" decoration-success="platform == 'tiktok'"/>
+                <field name="owner_id"/>
+                <field name="gg_status" widget="badge" decoration-success="gg_status == 'ENABLED'" decoration-warning="gg_status == 'PAUSED'" decoration-danger="gg_status not in ('ENABLED', 'PAUSED', 'UNKNOWN')" optional="show"/>
+                <field name="campaign_count"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="total_spend" widget="monetary" options="{'currency_field': 'currency_id'}" string="Tổng chi phí" digits="[16,0]"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="marketing_ad_account_view_search" model="ir.ui.view">
+        <field name="name">marketing.ad.account.view.search</field>
+        <field name="model">marketing.ad.account</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Tài khoản Ads">
+                <field name="name" string="Tên tài khoản / Email"/>
+                <field name="account_external_id" string="ID Tài khoản (FB/GG)"/>
+                <field name="utm_campaign_ids" string="ID Chiến dịch (Facebook/GG)" filter_domain="[('utm_campaign_ids.ads_campaign_id', 'ilike', self)]"/>
+                <field name="child_ids" string="ID Tài khoản con (Google MCC)" filter_domain="[('child_ids.gg_customer_id', 'ilike', self)]"/>
+                <field name="platform"/>
+                <field name="gg_status"/>
+                <filter string="Tài khoản MCC (Cha)" name="filter_gg_mcc" domain="[('platform', '=', 'google'), ('is_mcc', '=', True)]"/>
+                <filter string="Tài khoản con" name="filter_gg_sub" domain="[('platform', '=', 'google'), ('is_mcc', '=', False)]"/>
+                <separator/>
+                <filter string="Google Đang hoạt động" name="filter_gg_enabled" domain="[('platform', '=', 'google'), ('gg_status', '=', 'ENABLED')]"/>
+                <filter string="Google Đã tạm dừng/hủy" name="filter_gg_disabled" domain="[('platform', '=', 'google'), ('gg_status', 'not in', ['ENABLED', 'UNKNOWN'])]"/>
+                <separator/>
+                <filter string="Lưu trữ (Archived)" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Facebook" name="fb_filter" domain="[('platform', '=', 'facebook')]"/>
+                <filter string="Google" name="gg_filter" domain="[('platform', '=', 'google')]"/>
+                <separator/>
+                <filter string="Tài khoản Công ty" name="filter_owner_company" domain="[('owner_id.name', 'ilike', 'Công ty')]"/>
+                <filter string="Tài khoản Khách hàng" name="filter_owner_client" domain="[('owner_id.name', 'ilike', 'Khách hàng')]"/>
+                <filter string="Chưa cấu hình" name="filter_owner_unassigned" domain="[('owner_id', '=', False)]"/>
+                <group>
+                    <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+                    <filter name="group_owner_type" string="Chủ sở hữu" context="{'group_by': 'owner_id'}"/>
+                    <filter name="filter_active" string="Đang hoạt động" domain="[('active', '=', True)]"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="marketing_ad_account_view_kanban" model="ir.ui.view">
+        <field name="name">marketing.ad.account.view.kanban</field>
+        <field name="model">marketing.ad.account</field>
+        <field name="arch" type="xml">
+            <kanban action="action_view_campaigns" type="object" sample="1" class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="platform"/>
+                <field name="owner_id"/>
+                <field name="campaign_count"/>
+                <field name="total_spend"/>
+                <field name="currency_id"/>
+                <field name="priority"/>
+                <field name="color"/>
+                <field name="is_mcc"/>
+                <field name="account_external_id"/>
+                <field name="sub_account_count"/>
+                <field name="gg_status"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-att-class="'d-flex flex-column o_marketing_ad_account_kanban oe_kanban_color_' + (record.color.raw_value || 0)">
+                            <div class="o_kanban_record_top d-flex align-items-start">
+                                <div class="o_kanban_record_headings flex-grow-1">
+                                    <strong class="o_kanban_record_title fs-5"><field name="name"/></strong>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div class="mb-1 fs-5 fw-bold text-primary" t-if="record.total_spend.raw_value">
+                                    <field name="total_spend" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </div>
+                                <div class="mb-2" t-if="record.platform" invisible="context.get('search_default_group_platform')">
+                                    <span t-attf-class="badge rounded-pill text-bg-{{ record.platform.raw_value == 'facebook' ? 'info' : (record.platform.raw_value == 'google' ? 'warning' : 'success') }}">
+                                        <i t-attf-class="fa {{ record.platform.raw_value == 'facebook' ? 'fa-facebook' : (record.platform.raw_value == 'google' ? 'fa-google' : 'fa-bullhorn') }} me-1" title="Platform" aria-label="Platform"/>
+                                        <field name="platform"/>
+                                    </span>
+                                    <span t-if="record.owner_id.raw_value" class="badge rounded-pill text-bg-secondary ms-1" title="Chủ sở hữu">
+                                        <i class="fa fa-user me-1"/>
+                                        <field name="owner_id"/>
+                                    </span>
+                                    <span t-if="record.account_external_id.raw_value" class="badge rounded-pill text-bg-secondary ms-1" title="Ad Account ID">
+                                        ID: <field name="account_external_id"/>
+                                    </span>
+                                    <span t-if="record.platform.raw_value == 'google' and record.gg_status.raw_value and record.gg_status.raw_value != 'UNKNOWN'" 
+                                          t-attf-class="badge rounded-pill text-bg-{{ record.gg_status.raw_value == 'ENABLED' ? 'success' : (record.gg_status.raw_value == 'PAUSED' ? 'warning' : 'danger') }} ms-1" 
+                                          title="Google Status">
+                                        <field name="gg_status"/>
+                                    </span>
+                                    <span t-if="record.platform.raw_value == 'google' and record.is_mcc.raw_value" class="badge rounded-pill text-bg-dark ms-1" title="Master Account">
+                                        MCC
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom mt-auto d-flex align-items-center">
+                                <div class="oe_kanban_bottom_left d-flex justify-content-between w-100 align-items-center">
+                                    <field name="activity_ids" widget="kanban_activity"/>
+                                    <div class="text-muted small" t-if="record.campaign_count.raw_value and !record.is_mcc.raw_value">
+                                        <i class="fa fa-bullhorn me-1" title="Campaigns" aria-label="Campaigns"/> <field name="campaign_count"/> Chiến dịch
+                                    </div>
+                                    <div class="text-muted small" t-if="record.is_mcc.raw_value">
+                                        <i class="fa fa-sitemap me-1" title="Sub Accounts" aria-label="Sub Accounts"/> <field name="sub_account_count"/> Tài khoản con
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-name="menu">
+                        <a role="menuitem" type="edit" class="dropdown-item">Chỉnh sửa</a>
+                        <a role="menuitem" type="delete" class="dropdown-item">Xóa</a>
+                        <a role="menuitem" type="open" class="dropdown-item">Cài đặt</a>
+                        <div role="separator" class="dropdown-divider"></div>
+                        <ul class="oe_kanban_colorpicker" data-field="color"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_utm_campaign_ads_platform" model="ir.actions.act_window">
+        <field name="name">Chiến dịch Platform</field>
+        <field name="res_model">marketing.ad.account</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="marketing_ad_account_view_search"/>
+        <field name="domain">['|', ('platform', '!=', 'google'), ('is_mcc', '=', True)]</field>
+        <field name="context">{'search_default_group_platform': 1}</field>
+    </record>
+
+    <record id="marketing_ad_account_view_form" model="ir.ui.view">
+        <field name="name">marketing.ad.account.view.form</field>
+        <field name="model">marketing.ad.account</field>
+        <field name="arch" type="xml">
+            <form string="Ad Account">
+                <header>
+                    <button name="%(marketing_ads_integration.action_marketing_sync_wizard)d" type="action" string="Tùy chọn đồng bộ" class="oe_highlight"/>
+                </header>
+                <sheet>
+                    <field name="is_mcc" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_sub_accounts" icon="fa-sitemap" invisible="not is_mcc">
+                            <field string="Tài khoản con" name="sub_account_count" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" type="object" name="action_view_campaigns" icon="fa-bullhorn">
+                            <field string="Campaigns" name="campaign_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Tên Tài Khoản"/>
+                        <h1>
+                            <field name="name" placeholder="Vd: Vinaweb-Car"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="platform" widget="radio" options="{'horizontal': true}"/>
+                            <field name="owner_id" context="{'default_name': name}"/>
+                            <field name="gg_status" invisible="platform != 'google'" readonly="1"/>
+                            <label for="currency_id"/>
+                            <div class="o_row">
+                                <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
+                                <button name="action_fetch_platform_currency" type="object" icon="fa-refresh" string=" Lấy từ Platform" class="btn-link" invisible="not fb_access_token and not gg_refresh_token"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="priority" widget="priority"/>
+                            <field name="color" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cấu hình Kết nối">
+                            <group>
+                                <group string="Mốc thời gian đồng bộ">
+                                    <field name="oldest_spend_date" readonly="1" invisible="not oldest_spend_date" string="Chi phí khởi tạo từ"/>
+                                    <field name="oldest_synced_date" readonly="1" invisible="not oldest_synced_date" string="Đã khớp dữ liệu từ"/>
+                                    <field name="latest_synced_date" readonly="1" invisible="not latest_synced_date" string="Đã khớp đến ngày"/>
+                                    <field name="last_sync_time" readonly="1" invisible="not last_sync_time" string="Lần đồng bộ cuối"/>
+                                </group>
+                            </group>
+                            <header class="d-flex justify-content-between py-2 bg-white shadow-none" invisible="platform == 'google' and is_mcc == False">
+                                <field name="show_api_keys" invisible="1"/>
+                                <button name="action_toggle_api_keys" type="object" 
+                                        string=" Hiện mã khóa" 
+                                        icon="fa-eye"
+                                        class="btn-secondary"
+                                        invisible="show_api_keys == True"/>
+                                <button name="action_toggle_api_keys" type="object" 
+                                        string=" Ẩn mã khóa" 
+                                        icon="fa-eye-slash"
+                                        class="btn-warning"
+                                        invisible="show_api_keys == False"/>
+                            </header>
+
+                            <!-- FACEBOOK SECTION -->
+                            <group invisible="platform != 'facebook'" groups="marketing_ads_integration.group_marketing_ads_manager">
+                                <label for="fb_ad_account_id" string="Facebook Ad Account ID"/>
+                                <div class="o_row">
+                                    <field name="fb_ad_account_id" placeholder="act_123456789..."/>
+                                    <button name="action_fetch_fb_account_name" type="object" string="Lấy Tên" class="btn-link" icon="fa-download" invisible="fb_ad_account_id == False"/>
+                                </div>
+                                
+                                <field name="fb_app_id" string="App ID" password="True" invisible="show_api_keys == True"/>
+                                <field name="fb_app_id" string="App ID" invisible="show_api_keys == False"/>
+                                
+                                <field name="fb_app_secret" string="App Secret" password="True" invisible="show_api_keys == True"/>
+                                <field name="fb_app_secret" string="App Secret" invisible="show_api_keys == False"/>
+                                
+                                <field name="fb_access_token" string="Access Token" password="True" invisible="show_api_keys == True"/>
+                                <field name="fb_access_token" string="Access Token" invisible="show_api_keys == False"/>
+                                
+                                <label for="fb_token_expiration" string="Thời hạn Token"/>
+                                <div class="o_row">
+                                    <field name="fb_token_expiration" readonly="1" invisible="fb_token_expiration == False"/>
+                                    <button name="action_check_fb_token" type="object" string="Kiểm tra Token" class="btn-link" icon="fa-clock-o" invisible="fb_access_token == False"/>
+                                </div>
+                            </group>
+                            
+                            <!-- FB ACTIONS -->
+                            <div class="d-flex gap-2 mx-3 my-2" invisible="platform != 'facebook'" groups="marketing_ads_integration.group_marketing_ads_manager">
+                                <button name="action_exchange_fb_token" type="object" string="Đổi Token Dài Hạn (2 tháng)" class="btn-primary" invisible="fb_access_token == False or fb_app_id == False or fb_app_secret == False"/>
+                            </div>
+
+                            <!-- GOOGLE SECTION -->
+                            <group invisible="platform != 'google'" groups="marketing_ads_integration.group_marketing_ads_manager">
+                                <field name="parent_id" invisible="parent_id == False" domain="[('platform', '=', 'google')]"/>
+                                <label for="gg_customer_id" string="Manager Customer ID (MCC)" invisible="is_mcc == False"/>
+                                <label for="gg_customer_id" string="Khách Hàng (Tài khoản con)" invisible="is_mcc == True"/>
+                                <div class="o_row">
+                                    <field name="gg_customer_id" placeholder="Vd: 311-692-0024"/>
+                                    <button name="action_fetch_gg_account_name" type="object" string="Lấy Tên" class="btn-link" title="Lấy tên tài khoản" icon="fa-download" invisible="gg_customer_id == False"/>
+                                </div>
+                                
+                                <field name="gg_developer_token" password="True" invisible="is_mcc == False or show_api_keys == True"/>
+                                <field name="gg_developer_token" invisible="is_mcc == False or show_api_keys == False"/>
+                                
+                                <field name="gg_client_id" password="True" invisible="is_mcc == False or show_api_keys == True"/>
+                                <field name="gg_client_id" invisible="is_mcc == False or show_api_keys == False"/>
+                                
+                                <field name="gg_client_secret" password="True" invisible="is_mcc == False or show_api_keys == True"/>
+                                <field name="gg_client_secret" invisible="is_mcc == False or show_api_keys == False"/>
+                                
+                                <field name="gg_refresh_token" password="True" invisible="is_mcc == False or show_api_keys == True"/>
+                                <field name="gg_refresh_token" invisible="is_mcc == False or show_api_keys == False"/>
+
+                                <field name="gg_access_token" password="True" invisible="is_mcc == False or show_api_keys == True"/>
+                                <field name="gg_access_token" invisible="is_mcc == False or show_api_keys == False"/>
+                                
+                                <label for="gg_token_expiration" string="Thời hạn Access Token" invisible="is_mcc == False"/>
+                                <div class="o_row" invisible="is_mcc == False">
+                                    <field name="gg_token_expiration" readonly="1" invisible="gg_token_expiration == False"/>
+                                    <button name="action_refresh_gg_token" type="object" string=" Lấy Access Token Mới" class="btn-link" icon="fa-refresh" invisible="gg_refresh_token == False"/>
+                                </div>
+                            </group>
+                            
+                            <!-- GG ACTIONS -->
+                            <div class="d-flex gap-2 mx-3 my-2" invisible="platform != 'google' or is_mcc == False or gg_customer_id == False" groups="marketing_ads_integration.group_marketing_ads_manager">
+                                <button name="action_sync_sub_accounts" type="object" string="Đồng bộ danh sách Tài khoản con" class="btn-primary" icon="fa-sitemap"/>
+                                <button name="action_fetch_gg_clients" type="object" string="Kiểm tra trạng thái các TK con" class="btn-secondary" icon="fa-search"/>
+                            </div>
+
+                            <!-- Thông báo nếu là người dùng thường -->
+                            <!-- Thông báo nếu là người dùng thường -->
+                            <div groups="!marketing_ads_integration.group_marketing_ads_manager" class="alert alert-warning mt-3 mx-3" role="alert">
+                                <i class="fa fa-exclamation-triangle me-2"/> Bạn không có quyền quản lý Mã API. Vui lòng liên hệ Admin để cấu hình kết nối.
+                            </div>
+                        </page>
+
+                        <page string="Hướng dẫn Kết nối">
+                            <div class="p-4 bg-white" style="max-width: 1000px; margin: 0 auto;">
+                                <!-- FACEBOOK GUIDE (Dynamic Visibility) -->
+                                <div invisible="platform != 'facebook'">
+                                    <h3 class="mb-4 text-primary border-bottom pb-2">
+                                        <i class="fa fa-facebook-square me-2"/> Hướng dẫn Kết nối Facebook (Meta) Ads
+                                    </h3>
+                                    
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-primary me-2">1</span> Lấy Facebook Ad Account ID</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Truy cập <b>Trình quản lý quảng cáo</b>. Tìm đoạn <code>act=...</code> trên đường dẫn trình duyệt (URL) 
+                                            hoặc trong danh sách tài khoản thả xuống. Hệ thống Odoo sẽ tự xử lý nếu bạn quên dán tiền tố <code>act_</code>.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-primary me-2">2</span> Lấy App ID và App Secret</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Tại <b>Meta for Developers</b>, tạo ứng dụng loại <b>Doanh nghiệp</b>. 
+                                            Copy <b>App ID</b> và <b>App Secret</b> trong mục <b>Cài đặt > Thông tin cơ bản</b>.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-primary me-2">3</span> Xin quyền và Lấy Access Token</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Thêm sản phẩm <b>Marketing API</b> > Vào <b>Công cụ</b>. 
+                                            Tích chọn 3 quyền: <code>ads_management</code>, <code>ads_read</code>, <code>read_insights</code>. 
+                                            Bấm <b>Lấy mã (Get Token)</b> và dán vào Odoo.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-primary me-2">4</span> Đổi sang Token Dài Hạn</h5>
+                                        <div class="ms-4 p-3 border rounded bg-light">
+                                            <p class="small mb-0 text-secondary">
+                                                <i class="fa fa-info-circle me-1"/> <b>Lưu ý quan trọng:</b> Token bạn vừa lấy chỉ sống được 1-2 tiếng. 
+                                                Sau khi dán và lưu, hãy dùng nút <b>"Đổi Token Dài Hạn (2 tháng)"</b> trên Odoo để module tự động gia hạn lên 60 ngày.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- GOOGLE GUIDE (Dynamic Visibility) -->
+                                <div invisible="platform != 'google'">
+                                    <h3 class="mb-4 text-warning border-bottom pb-2">
+                                        <i class="fa fa-google me-2"/> Hướng dẫn Kết nối Google Ads
+                                    </h3>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-warning text-dark me-2">1</span> Lấy Customer ID (MCC)</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Đăng nhập Google Ads, xem ID (dạng <code>XXX-XXX-XXXX</code>) ở góc trên bên phải màn hình.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-warning text-dark me-2">2</span> Lấy Developer Token (Từ tài khoản MCC)</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Vào <b>Công cụ > Thiết lập > Trung tâm API</b>. Bạn cần điền form để lấy 
+                                            <b>Mã nhà phát triển (Developer Token)</b>.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-warning text-dark me-2">3</span> Lấy Client ID và Client Secret</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Tại <b>Google Cloud Console</b>, tạo Project > Bật <b>Google Ads API</b>. 
+                                            Trong <b>Thông tin xác thực</b>, tạo <b>OAuth client ID</b> loại <b>Desktop app</b>.
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-dark"><span class="badge rounded-pill bg-warning text-dark me-2">4</span> Lấy Refresh Token</h5>
+                                        <p class="ms-4 text-muted small">
+                                            Sử dụng <b>Google OAuth 2.0 Playground</b> với Client ID/Secret vừa tạo. 
+                                            Scope bắt buộc: <code>https://www.googleapis.com/auth/adwords</code>. 
+                                            Đăng nhập và bấm <b>Exchange authorization code for tokens</b> để lấy Refresh Token vĩnh viễn.
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-5 pt-3 border-top text-center text-muted small">
+                                    <i class="fa fa-lock me-1"/> Tất cả thông tin API được mã hóa an toàn trong hệ thống của bạn.
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <chatter/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="marketing_ad_account_action_gg" model="ir.actions.act_window">
+        <field name="name">Google Ads</field>
+        <field name="res_model">marketing.ad.account</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('platform', '=', 'google')]</field>
+        <field name="context">{'default_platform': 'google', 'search_default_filter_gg_mcc': 1, 'search_default_filter_active': 1}</field>
+    </record>
+
+    <record id="marketing_ad_account_action_fb" model="ir.actions.act_window">
+        <field name="name">Facebook Ads</field>
+        <field name="res_model">marketing.ad.account</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('platform', '=', 'facebook')]</field>
+        <field name="context">{'default_platform': 'facebook', 'search_default_filter_active': 1}</field>
+    </record>
+
+    <record id="marketing_ad_account_action_tt" model="ir.actions.act_window">
+        <field name="name">TikTok Ads</field>
+        <field name="res_model">marketing.ad.account</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('platform', '=', 'tiktok')]</field>
+        <field name="context">{'default_platform': 'tiktok', 'search_default_filter_active': 1}</field>
+    </record>
+
+    <menuitem id="menu_marketing_ad_accounts_list" name="Danh sách tài khoản" parent="menu_marketing_ads_config_root" sequence="5"/>
+    <menuitem id="menu_marketing_ad_account_fb" name="Facebook Ads" parent="menu_marketing_ad_accounts_list" action="marketing_ad_account_action_fb" sequence="1"/>
+    <menuitem id="menu_marketing_ad_account_gg" name="Google Ads" parent="menu_marketing_ad_accounts_list" action="marketing_ad_account_action_gg" sequence="2"/>
+    <menuitem id="menu_marketing_ad_account_tt" name="TikTok Ads" parent="menu_marketing_ad_accounts_list" action="marketing_ad_account_action_tt" sequence="3"/>
+
+    <record id="action_sync_multiple_accounts" model="ir.actions.server">
+        <field name="name">Đồng bộ Dữ liệu Quảng cáo</field>
+        <field name="model_id" ref="model_marketing_ad_account"/>
+        <field name="binding_model_id" ref="model_marketing_ad_account"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = {
+                'type': 'ir.actions.act_window',
+                'name': 'Đồng bộ Dữ liệu',
+                'res_model': 'marketing.sync.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {'default_account_ids': [(6, 0, records.ids)]}
+            }
+        </field>
+    </record>
+</odoo>

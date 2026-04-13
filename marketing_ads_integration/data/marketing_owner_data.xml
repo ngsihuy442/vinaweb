@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="marketing_owner_company" model="marketing.ad.account.owner">
+            <field name="name">Công ty</field>
+            <field name="color">4</field>
+        </record>
+        <record id="marketing_owner_client" model="marketing.ad.account.owner">
+            <field name="name">Khách hàng</field>
+            <field name="color">2</field>
+        </record>
+    </data>
+</odoo>

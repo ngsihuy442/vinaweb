@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.marketing.ads</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Ads Integration" string="Ads Integration" name="marketing_ads_integration" groups="base.group_system">
+                    <block title="Cấu hình chung" name="marketing_ads_general">
+                        <setting string="Tài khoản quảng cáo" help="Kết nối và cấu hình API Meta/Google được quản lý trực tiếp tại menu 'Quản lý Tài khoản'.">
+                            <div class="content-group">
+                                <span class="text-muted">Không có thiết lập toàn cục nào tại đây.</span>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_marketing_ads_configuration" model="ir.actions.act_window">
+        <field name="name">Cài đặt API</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module' : 'marketing_ads_integration'}</field>
+    </record>
+
+    <menuitem id="menu_marketing_ads_config_root" name="Cấu hình" parent="menu_marketing_ads_root" sequence="100" groups="group_marketing_ads_manager"/>
+    <menuitem id="menu_marketing_ads_settings" name="Thiết lập (Settings)" parent="menu_marketing_ads_config_root" action="action_marketing_ads_configuration" sequence="10"/>
+</odoo>
